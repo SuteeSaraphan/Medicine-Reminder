@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Reminder</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .time-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .time-option {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .time-option:hover {
+            background: #e8e8e8;
+        }
+
+        .time-option input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .time-option label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 16px;
+            width: auto;
+            font-size: 0.85rem;
+        }
+
+        .medicine-list {
+            list-style: none;
+        }
+
+        .medicine-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-left: 4px solid #667eea;
+        }
+
+        .medicine-info h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .medicine-times {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .time-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #888;
+            padding: 40px 20px;
+        }
+
+        .empty-state span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .notification-banner {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification-banner.granted {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .notification-banner button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #ffc107;
+            color: #333;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .next-reminder {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .next-reminder h3 {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .next-reminder .time {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .next-reminder .medicines {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💊 Medicine Reminder</h1>
+
+        <div id="notificationBanner" class="notification-banner" style="display: none;">
+            <span>🔔</span>
+            <span>เปิดการแจ้งเตือนเพื่อไม่พลาดเวลากินยา</span>
+            <button onclick="requestNotificationPermission()">เปิดใช้งาน</button>
+        </div>
+
+        <div id="nextReminder" class="card next-reminder" style="display: none;">
+            <h3>การแจ้งเตือนถัดไป</h3>
+            <div class="time" id="nextTime">--:--</div>
+            <div class="medicines" id="nextMedicines">-</div>
+        </div>
+
+        <div class="card">
+            <h2>➕ เพิ่มยาใหม่</h2>
+            <form id="medicineForm">
+                <div class="form-group">
+                    <label for="medicineName">ชื่อยา</label>
+                    <input type="text" id="medicineName" placeholder="เช่น Paracetamol" required>
+                </div>
+                <div class="form-group">
+                    <label>เวลากินยา</label>
+                    <div class="time-options">
+                        <div class="time-option">
+                            <input type="checkbox" id="time1" value="morning_before">
+                            <label for="time1">ก่อนอาหารเช้า (07:00)</label>
+                        </div>
+                        <div class="time-option">
+                            <input type="checkbox" id="time2" value="morning_after">
+                            <label for="time2">หลังอาหารเช้า (08:00)</label>
+                        </div>
+                        <div class="time-option">
+                            <input type="checkbox" id="time3" value="noon_before">
+                            <label for="time3">ก่อนอาหารกลางวัน (11:30)</label>
+                        </div>
+                        <div class="time-option">
+                            <input type="checkbox" id="time4" value="noon_after">
+                            <label for="time4">หลังอาหารกลางวัน (12:30)</label>
+                        </div>
+                        <div class="time-option">
+                            <input type="checkbox" id="time5" value="evening_before">
+                            <label for="time5">ก่อนอาหารเย็น (17:30)</label>
+                        </div>
+                        <div class="time-option">
+                            <input type="checkbox" id="time6" value="evening_after">
+                            <label for="time6">หลังอาหารเย็น (18:30)</label>
+                        </div>
+                        <div class="time-option">
+                            <input type="checkbox" id="time7" value="bedtime">
+                            <label for="time7">ก่อนนอน (21:00)</label>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">เพิ่มยา</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📋 รายการยาของฉัน</h2>
+            <ul id="medicineList" class="medicine-list">
+                <li class="empty-state">
+                    <span>💊</span>
+                    <p>ยังไม่มีรายการยา</p>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Time slot configurations
+        const TIME_SLOTS = {
+            morning_before: { label: 'ก่อนอาหารเช้า', time: '07:00', hour: 7, minute: 0 },
+            morning_after: { label: 'หลังอาหารเช้า', time: '08:00', hour: 8, minute: 0 },
+            noon_before: { label: 'ก่อนอาหารกลางวัน', time: '11:30', hour: 11, minute: 30 },
+            noon_after: { label: 'หลังอาหารกลางวัน', time: '12:30', hour: 12, minute: 30 },
+            evening_before: { label: 'ก่อนอาหารเย็น', time: '17:30', hour: 17, minute: 30 },
+            evening_after: { label: 'หลังอาหารเย็น', time: '18:30', hour: 18, minute: 30 },
+             bedtime: { label: 'ก่อนนอน', time: '23:27', hour: 23, minute: 27 }
+        };
+
+        // Load medicines from localStorage
+        function getMedicines() {
+            const data = localStorage.getItem('medicines');
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save medicines to localStorage
+        function saveMedicines(medicines) {
+            localStorage.setItem('medicines', JSON.stringify(medicines));
+        }
+
+        // Render medicine list
+        function renderMedicines() {
+            const medicines = getMedicines();
+            const list = document.getElementById('medicineList');
+
+            if (medicines.length === 0) {
+                list.innerHTML = `
+                    <li class="empty-state">
+                        <span>💊</span>
+                        <p>ยังไม่มีรายการยา</p>
+                    </li>
+                `;
+                return;
+            }
+
+            list.innerHTML = medicines.map((med, index) => `
+                <li class="medicine-item">
+                    <div class="medicine-info">
+                        <h3>${escapeHtml(med.name)}</h3>
+                        <div class="medicine-times">
+                            ${med.times.map(t => `<span class="time-tag">${TIME_SLOTS[t].label} (${TIME_SLOTS[t].time})</span>`).join('')}
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteMedicine(${index})">ลบ</button>
+                </li>
+            `).join('');
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Add new medicine
+        document.getElementById('medicineForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('medicineName').value.trim();
+            const times = Array.from(document.querySelectorAll('.time-option input:checked'))
+                .map(input => input.value);
+
+            if (!name || times.length === 0) {
+                alert('กรุณากรอกชื่อยาและเลือกเวลากินยาอย่างน้อย 1 ช่วง');
+                return;
+            }
+
+            const medicines = getMedicines();
+            medicines.push({ name, times, id: Date.now() });
+            saveMedicines(medicines);
+
+            // Reset form
+            this.reset();
+            renderMedicines();
+            updateNextReminder();
+            scheduleNotifications();
+        });
+
+        // Delete medicine
+        function deleteMedicine(index) {
+            if (!confirm('ต้องการลบยานี้หรือไม่?')) return;
+
+            const medicines = getMedicines();
+            medicines.splice(index, 1);
+            saveMedicines(medicines);
+            renderMedicines();
+            updateNextReminder();
+            scheduleNotifications();
+        }
+
+        // Notification permission
+        function checkNotificationPermission() {
+            const banner = document.getElementById('notificationBanner');
+
+            if (!('Notification' in window)) {
+                banner.innerHTML = '<span>⚠️</span><span>เบราว์เซอร์ไม่รองรับการแจ้งเตือน</span>';
+                banner.style.display = 'flex';
+                return;
+            }
+
+            if (Notification.permission === 'default') {
+                banner.style.display = 'flex';
+            } else if (Notification.permission === 'granted') {
+                banner.className = 'notification-banner granted';
+                banner.innerHTML = '<span>✅</span><span>เปิดการแจ้งเตือนแล้ว</span>';
+                banner.style.display = 'flex';
+                setTimeout(() => banner.style.display = 'none', 3000);
+            } else {
+                banner.innerHTML = '<span>🔕</span><span>การแจ้งเตือนถูกปิด กรุณาเปิดในการตั้งค่าเบราว์เซอร์</span>';
+                banner.style.display = 'flex';
+            }
+        }
+
+        function requestNotificationPermission() {
+            Notification.requestPermission().then(permission => {
+                checkNotificationPermission();
+                if (permission === 'granted') {
+                    scheduleNotifications();
+                }
+            });
+        }
+
+        // Show notification
+        function showNotification(medicines, timeSlot) {
+            if (Notification.permission !== 'granted') return;
+
+            const medicineNames = medicines.join(', ');
+            new Notification('💊 ถึงเวลากินยา!', {
+                body: `${TIME_SLOTS[timeSlot].label}: ${medicineNames}`,
+                icon: 'data:image/svg+xml,<svg xmlns="[w3.org](http://www.w3.org/2000/svg)" viewBox="0 0 100 100"><text y=".9em" font-size="90">💊</text></svg>',
+                tag: timeSlot,
+                requireInteraction: true
+            });
+        }
+
+        // Calculate next reminder
+        function updateNextReminder() {
+            const medicines = getMedicines();
+            const nextReminderDiv = document.getElementById('nextReminder');
+
+            if (medicines.length === 0) {
+                nextReminderDiv.style.display = 'none';
+                return;
+            }
+
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+            // Group medicines by time slot
+            const schedule = {};
+            medicines.forEach(med => {
+                med.times.forEach(t => {
+                    if (!schedule[t]) schedule[t] = [];
+                    schedule[t].push(med.name);
+                });
+            });
+
+            // Find next time slot
+            let nextSlot = null;
+            let minDiff = Infinity;
+
+            Object.keys(schedule).forEach(slot => {
+                const slotInfo = TIME_SLOTS[slot];
+                const slotMinutes = slotInfo.hour * 60 + slotInfo.minute;
+                let diff = slotMinutes - currentMinutes;
+
+                if (diff < 0) diff += 24 * 60; // Next day
+
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    nextSlot = slot;
+                }
+            });
+
+            if (nextSlot) {
+                nextReminderDiv.style.display = 'block';
+                document.getElementById('nextTime').textContent = TIME_SLOTS[nextSlot].time;
+                document.getElementById('nextMedicines').textContent = 
+                    `${TIME_SLOTS[nextSlot].label}: ${schedule[nextSlot].join(', ')}`;
+            }
+        }
+
+        // Schedule notifications
+        let scheduledTimeouts = [];
+
+        function scheduleNotifications() {
+            // Clear existing timeouts
+            scheduledTimeouts.forEach(t => clearTimeout(t));
+            scheduledTimeouts = [];
+
+            if (Notification.permission !== 'granted') return;
+
+            const medicines = getMedicines();
+            if (medicines.length === 0) return;
+
+            const now = new Date();
+
+            // Group medicines by time slot
+            const schedule = {};
+            medicines.forEach(med => {
+                med.times.forEach(t => {
+                    if (!schedule[t]) schedule[t] = [];
+                    schedule[t].push(med.name);
+                });
+            });
+
+            // Schedule notifications for each time slot
+            Object.keys(schedule).forEach(slot => {
+                const slotInfo = TIME_SLOTS[slot];
+                const targetTime = new Date();
+                targetTime.setHours(slotInfo.hour, slotInfo.minute, 0, 0);
+
+                // If time has passed today, schedule for tomorrow
+                if (targetTime <= now) {
+                    targetTime.setDate(targetTime.getDate() + 1);
+                }
+
+                const delay = targetTime - now;
+
+                const timeout = setTimeout(() => {
+                    showNotification(schedule[slot], slot);
+                    // Reschedule for next day
+                    scheduleNotifications();
+                }, delay);
+
+                scheduledTimeouts.push(timeout);
+            });
+        }
+
+        // Update next reminder every minute
+        setInterval(updateNextReminder, 60000);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMedicines();
+            checkNotificationPermission();
+            updateNextReminder();
+            scheduleNotifications();
+        });
+    </script>
+</body>
+</html>
